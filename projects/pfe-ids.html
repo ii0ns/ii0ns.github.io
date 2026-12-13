@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem('ys-theme');if(t==='light'||t==='dark')d.setAttribute('data-theme',t);var q=(location.search.match(/[?&]lang=(fr|en)/)||[])[1];if(q)localStorage.setItem('ys-lang',q);var l=q||localStorage.getItem('ys-lang');d.setAttribute('lang',l==='en'?'en':'fr');}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>IDS piloté par l'IA — Younes Sahraoui</title>
+<meta name="description" content="Projet de fin d'études : un IDS réseau multi-classes par Random Forest, avec analyse honnête de l'écart entre les scores de test et le trafic réel." />
+<meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#1b1815" media="(prefers-color-scheme: dark)" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237a2e22'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%23faf6f0' text-anchor='middle'%3EYS%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body data-page-title-fr="IDS piloté par l'IA — Younes Sahraoui" data-page-title-en="AI-driven IDS — Younes Sahraoui">
+
+<a class="skip" href="#content"><span data-lang="fr">Aller au contenu</span><span data-lang="en">Skip to content</span></a>
+
+<header class="subnav">
+  <div class="wrap nav">
+    <a class="back-link" href="../projects.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      <span data-lang="fr">Tous les projets</span><span data-lang="en">All projects</span>
+    </a>
+    <div class="nav-tools" style="margin-left:auto;">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-lang-btn="fr" aria-pressed="true">FR</button>
+        <button type="button" data-lang-btn="en" aria-pressed="false">EN</button>
+      </div>
+      <button type="button" class="icon-btn" data-theme-toggle aria-pressed="false" aria-label="Thème" title="Thème">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+
+<section class="article-head">
+  <div class="wrap">
+    <div class="kicker">
+      <span data-lang="fr">Projet de fin d'études · 2026</span><span data-lang="en">Final-year project · 2026</span>
+      <span>·</span>
+      <span data-lang="fr">Avec <a href="https://github.com/ozyns" target="_blank" rel="noopener">Oussama Zayane</a></span><span data-lang="en">With <a href="https://github.com/ozyns" target="_blank" rel="noopener">Oussama Zayane</a></span>
+    </div>
+    <h1><span data-lang="fr">Un IDS réseau piloté par l'IA, et ce que ses chiffres cachent</span><span data-lang="en">An AI-driven network IDS, and what its numbers hide</span></h1>
+    <p class="standfirst" data-lang="fr">Concevoir, entraîner et déployer un système de détection d'intrusions multi-classes, de la préparation des données jusqu'à un tableau de bord temps réel. Le modèle marche sur le jeu de test ; l'honnêteté du projet, c'est de montrer où il décroche sur du vrai trafic.</p>
+    <p class="standfirst" data-lang="en">Designing, training and deploying a multi-class intrusion-detection system, from data preparation to a real-time dashboard. The model works on the test set; the project's honesty is in showing where it falls down on real traffic.</p>
+    <div class="stack-row tags">
+      <span class="tag">Python</span><span class="tag">scikit-learn</span><span class="tag">Random Forest</span><span class="tag">SMOTE</span><span class="tag">SHAP</span><span class="tag">UNSW-NB15</span><span class="tag">Streamlit</span><span class="tag">Scapy</span>
+    </div>
+
+    <div class="glance">
+      <div class="g"><div class="gk" data-lang="fr">Jeu de données</div><div class="gk" data-lang="en">Dataset</div><div class="gv">UNSW-NB15 · <span data-lang="fr">257 673 flux</span><span data-lang="en">257,673 flows</span></div></div>
+      <div class="g"><div class="gk" data-lang="fr">Classes</div><div class="gk" data-lang="en">Classes</div><div class="gv num">10</div></div>
+      <div class="g"><div class="gk">F1 (weighted)</div><div class="gv num">0.77</div></div>
+      <div class="g"><div class="gk">F1 (macro)</div><div class="gv num">0.49</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+<article class="prose">
+
+  <dl class="case-summary">
+    <div><dt><span data-lang="fr">Contexte</span><span data-lang="en">Context</span></dt><dd><span data-lang="fr">Projet de fin d'études (2026), en binôme avec Oussama Zayane.</span><span data-lang="en">Final-year project (2026), with Oussama Zayane.</span></dd></div>
+    <div><dt><span data-lang="fr">Objectif</span><span data-lang="en">Goal</span></dt><dd><span data-lang="fr">Tester un IDS réseau par apprentissage automatique, capable de classer un flux dans 10 catégories et de rester interprétable pour un analyste.</span><span data-lang="en">Test a machine-learning network IDS able to classify a flow into 10 categories and stay interpretable for an analyst.</span></dd></div>
+    <div><dt><span data-lang="fr">Équipe</span><span data-lang="en">Team</span></dt><dd><span data-lang="fr">Projet en binôme avec Oussama Zayane : travail partagé sur l'ensemble du pipeline.</span><span data-lang="en">Two-person project with Oussama Zayane: shared work across the whole pipeline.</span></dd></div>
+    <div><dt><span data-lang="fr">Résultat</span><span data-lang="en">Result</span></dt><dd><span data-lang="fr"><strong>F1 pondéré 0,77</strong> au test, mais <strong>F1 macro 0,49</strong>, et seulement <strong>3 des 10 catégories</strong> retrouvées sur du trafic réel. Le vrai résultat : identifier et expliquer l'écart entraînement / terrain.</span><span data-lang="en"><strong>Weighted F1 0.77</strong> on test, but <strong>macro-F1 0.49</strong>, and only <strong>3 of 10 categories</strong> recovered on real traffic. The real result: pinpointing and explaining the train / serve gap.</span></dd></div>
+  </dl>
+
+  <p class="lead" data-lang="fr">Les IDS classiques reposent sur des signatures : ils reconnaissent les attaques déjà cataloguées, mais pas leurs variantes. L'idée du projet était de tester une alternative par apprentissage automatique, capable de classer un flux réseau dans l'une de dix catégories (trafic normal, DoS, exploits, reconnaissance, fuzzers, etc.), et de le faire de façon interprétable pour un analyste.</p>
+  <p class="lead" data-lang="en">Classic IDSs rely on signatures: they recognize attacks already catalogued, but not their variants. The project set out to test a machine-learning alternative that classifies a network flow into one of ten categories (normal traffic, DoS, exploits, reconnaissance, fuzzers, and so on), in a way an analyst can interpret.</p>
+
+  <h2 data-lang="fr">Le système</h2>
+  <h2 data-lang="en">The system</h2>
+  <p data-lang="fr">Le système est un pipeline en trois couches qui communiquent par artefacts sérialisés, pour garantir que les transformations appliquées à l'entraînement le soient à l'identique à l'inférence :</p>
+  <p data-lang="en">The system is a three-layer pipeline whose stages communicate through serialized artifacts, so the transformations applied during training are applied identically at inference:</p>
+  <ul>
+    <li><strong data-lang="fr">Préparation des données</strong><strong data-lang="en">Data preparation</strong><span data-lang="fr"> : nettoyage, regroupement des catégories rares, winsorisation au 99e percentile, encodage (One-Hot et Label), normalisation Min-Max et SMOTE ciblé sur les classes minoritaires.</span><span data-lang="en">: cleaning, grouping rare categories, 99th-percentile winsorization, encoding (One-Hot and Label), Min-Max normalization and SMOTE targeted at minority classes.</span></li>
+    <li><strong data-lang="fr">Modélisation</strong><strong data-lang="en">Modelling</strong><span data-lang="fr"> : trois variantes de Random Forest (OHE, Label Encoding, OHE+SMOTE) comparées par validation croisée stratifiée, avec sélection sur le F1 macro.</span><span data-lang="en">: three Random Forest variants (OHE, Label Encoding, OHE+SMOTE) compared with stratified cross-validation, selected on macro-F1.</span></li>
+    <li><strong data-lang="fr">Interface</strong><strong data-lang="en">Interface</strong><span data-lang="fr"> : un tableau de bord Streamlit avec exploration du jeu de données, détection temps réel par capture Scapy, analyse de fichiers PCAP, comparaison des modèles et explicabilité par SHAP.</span><span data-lang="en">: a Streamlit dashboard with dataset exploration, real-time detection via Scapy capture, PCAP file analysis, model comparison and SHAP explainability.</span></li>
+  </ul>
+
+  <figure>
+    <img src="../assets/img/pfe-ids/architecture.png" alt="Three-layer pipeline: data preparation, model training, detection and dashboard" loading="lazy" />
+    <figcaption data-lang="fr">L'architecture en trois couches : préparation des données, entraînement du modèle, puis détection et tableau de bord. Chaque couche communique par artefacts sérialisés (<code class="inline">.pkl</code>).</figcaption>
+    <figcaption data-lang="en">The three-layer architecture: data preparation, model training, then detection and dashboard. Each layer communicates through serialized artifacts (<code class="inline">.pkl</code>).</figcaption>
+  </figure>
+
+  <h3 data-lang="fr">Travail en binôme</h3>
+  <h3 data-lang="en">Two-person team</h3>
+  <p data-lang="fr">Projet mené en binôme avec Oussama Zayane. Travail partagé sur la chaîne de préparation des données et le rééquilibrage SMOTE, l'entraînement et la comparaison des variantes Random Forest, et le pipeline de prétraitement à l'inférence côté tableau de bord. C'est là que se joue l'écart entre entraînement et déploiement.</p>
+  <p data-lang="en">Two-person project with Oussama Zayane. Shared work across the data-preparation chain and SMOTE rebalancing, the training and comparison of the Random Forest variants, and the inference-time preprocessing pipeline in the dashboard. That is exactly where the gap between training and deployment lives.</p>
+
+  <h2 data-lang="fr">Résultats, séparés des interprétations</h2>
+  <h2 data-lang="en">Results, kept apart from interpretation</h2>
+  <p data-lang="fr">Sur l'ensemble de test UNSW-NB15 (82 332 flux), la variante OHE+SMOTE atteint environ <strong>76 % d'accuracy</strong> et un <strong>F1 pondéré de 0,77</strong>. Mais la métrique qui compte pour un IDS multi-classes est le <strong>F1 macro, à 0,49 seulement</strong> : le modèle est bon sur les classes dominantes (Generic, Exploits, Normal) et faible sur les classes rares (Worms, Shellcode), celles qui comptent le plus.</p>
+  <p data-lang="en">On the UNSW-NB15 test set (82,332 flows), the OHE+SMOTE variant reaches about <strong>76% accuracy</strong> and a <strong>weighted F1 of 0.77</strong>. But the metric that matters for a multi-class IDS is <strong>macro-F1, only 0.49</strong>: the model is strong on the dominant classes (Generic, Exploits, Normal) and weak on the rare ones (Worms, Shellcode), which are the ones that matter most.</p>
+
+  <figure>
+    <img src="../assets/img/pfe-ids/confusion-matrix.png" alt="Confusion matrix for the OHE+SMOTE model on the UNSW-NB15 test set" loading="lazy" />
+    <figcaption data-lang="fr">Matrice de confusion (modèle OHE+SMOTE) sur le jeu de test : la diagonale est forte sur les classes fréquentes (Generic, Normal, Exploits) et quasi vide sur les classes rares (Worms : 25, Shellcode : 341). C'est tout l'écart que résume le F1 macro de 0,49.</figcaption>
+    <figcaption data-lang="en">Confusion matrix (OHE+SMOTE model) on the test set: the diagonal is strong on frequent classes (Generic, Normal, Exploits) and nearly empty on rare ones (Worms: 25, Shellcode: 341). That gap is exactly what the 0.49 macro-F1 captures.</figcaption>
+  </figure>
+
+  <div class="callout">
+    <span class="co-label" data-lang="fr">Fait vs interprétation</span><span class="co-label" data-lang="en">Fact vs interpretation</span>
+    <div class="fact-chain">
+      <div class="fc"><span class="fl" data-lang="fr">Fait</span><span class="fl" data-lang="en">Fact</span><span class="ft" data-lang="fr">Accuracy ≈ 76 %, F1 pondéré ≈ 0,77, F1 macro ≈ 0,49 sur le jeu de test.</span><span class="ft" data-lang="en">Accuracy ≈ 76%, weighted F1 ≈ 0.77, macro-F1 ≈ 0.49 on the test set.</span></div>
+      <div class="fc interp"><span class="fl" data-lang="fr">Interprétation</span><span class="fl" data-lang="en">Interpretation</span><span class="ft" data-lang="fr">Le chiffre pondéré flatte le résultat : il est porté par les classes fréquentes. Le F1 macro dit la vérité sur les attaques rares.</span><span class="ft" data-lang="en">The weighted figure flatters the result: it is carried by the frequent classes. Macro-F1 tells the truth about rare attacks.</span></div>
+      <div class="fc rec"><span class="fl" data-lang="fr">À retenir</span><span class="fl" data-lang="en">Takeaway</span><span class="ft" data-lang="fr">Toujours regarder la métrique par classe avant de conclure qu'un classifieur « marche ».</span><span class="ft" data-lang="en">Always read the per-class metric before concluding a classifier "works".</span></div>
+    </div>
+  </div>
+
+  <h2 data-lang="fr">Le test qui en dit plus que l'accuracy</h2>
+  <h2 data-lang="en">The test that says more than accuracy</h2>
+  <p data-lang="fr">Pour aller au-delà du jeu de test, nous avons généré du vrai trafic d'attaque dans un lab VMware (Kali contre Metasploitable 2), en couvrant les dix catégories (nmap pour la reconnaissance, hping3 pour le DoS, Hydra pour le fuzzing, Metasploit pour les exploits, msfvenom pour le shellcode, etc.), puis soumis la capture PCAP au modèle.</p>
+  <p data-lang="en">To go beyond the test set, we generated real attack traffic in a VMware lab (Kali against Metasploitable 2), covering all ten categories (nmap for reconnaissance, hping3 for DoS, Hydra for fuzzing, Metasploit for exploits, msfvenom for shellcode, and so on), then fed the PCAP capture to the model.</p>
+  <p data-lang="fr">Le résultat est le vrai enseignement du projet. Sur un fichier contenant les dix familles d'attaques, le modèle n'a prédit que trois étiquettes :</p>
+  <p data-lang="en">The result is the real lesson of the project. On a file containing all ten attack families, the model predicted only three labels:</p>
+
+  <table class="data-table">
+    <thead><tr><th data-lang="fr">Catégorie prédite</th><th data-lang="en">Predicted category</th><th data-lang="fr">Flux</th><th data-lang="en">Flows</th><th>%</th></tr></thead>
+    <tbody>
+      <tr><td>Normal</td><td>148</td><td>75,5 %</td></tr>
+      <tr><td>Exploits</td><td>47</td><td>24 %</td></tr>
+      <tr><td>Backdoor</td><td>1</td><td>0,5 %</td></tr>
+    </tbody>
+  </table>
+  <p data-lang="fr">Reconnaissance, DoS, Fuzzers, Shellcode, Analysis, Worms, Generic : <strong>jamais détectés</strong>, alors qu'ils avaient bel et bien été générés. Le modèle qui obtient 76 % sur le CSV de test ne retrouve pas ses propres catégories sur du trafic réel.</p>
+  <p data-lang="en">Reconnaissance, DoS, Fuzzers, Shellcode, Analysis, Worms, Generic: <strong>never detected</strong>, even though they were actually generated. The model that scores 76% on the test CSV cannot recover its own categories on real traffic.</p>
+
+  <h2 data-lang="fr">Pourquoi : l'écart entraînement / déploiement</h2>
+  <h2 data-lang="en">Why: the train / serve gap</h2>
+  <p data-lang="fr">La cause n'est pas le modèle, mais la façon dont les features sont calculées. Les 42 attributs d'UNSW-NB15 proviennent d'outils spécialisés (Argus, Bro) qui observent des flux complets ; à l'inférence, l'extracteur Scapy ne peut que les <em>approximer</em> :</p>
+  <p data-lang="en">The cause is not the model but how the features are computed. UNSW-NB15's 42 attributes come from specialized tools (Argus, Bro) observing complete flows; at inference, the Scapy extractor can only <em>approximate</em> them:</p>
+  <ul>
+    <li data-lang="fr">cinq features applicatives (<code class="inline">is_ftp_login</code>, <code class="inline">ct_ftp_cmd</code>, <code class="inline">trans_depth</code>…) ne sont pas calculables au niveau paquet et sont <strong>forcées à zéro</strong> ;</li>
+    <li data-lang="en">five application-level features (<code class="inline">is_ftp_login</code>, <code class="inline">ct_ftp_cmd</code>, <code class="inline">trans_depth</code>…) cannot be computed at packet level and are <strong>forced to zero</strong>;</li>
+    <li data-lang="fr">les compteurs <code class="inline">ct_*</code> sont recalculés sur une fenêtre différente de la définition d'origine ;</li>
+    <li data-lang="en">the <code class="inline">ct_*</code> counters are recomputed over a different window than the original definition;</li>
+    <li data-lang="fr">le sens « source → destination » est décidé par comparaison des chaînes d'IP, si bien que <code class="inline">spkts/dpkts</code> peuvent être inversés ;</li>
+    <li data-lang="en">the "source → destination" direction is decided by comparing IP strings, so <code class="inline">spkts/dpkts</code> can be swapped;</li>
+    <li data-lang="fr">le jeu date de 2015 : les protocoles modernes (TLS 1.3, QUIC, HTTP/2) produisent des distributions différentes, un décalage de distribution (<em>domain shift</em>) que l'écrêtage post-normalisation atténue sans le résoudre.</li>
+    <li data-lang="en">the dataset is from 2015: modern protocols (TLS 1.3, QUIC, HTTP/2) produce different distributions, a domain shift that post-normalization clipping softens but does not solve.</li>
+  </ul>
+
+  <div class="callout">
+    <span class="co-label" data-lang="fr">Fait au propre</span><span class="co-label" data-lang="en">Done right</span>
+    <p data-lang="fr">Côté méthode, le pipeline évite les pièges classiques de fuite de données : le scaler, les encodeurs et les seuils de winsorisation sont ajustés sur l'entraînement uniquement, SMOTE est appliqué à l'intérieur des plis de validation croisée, et la sélection se fait sur le F1 macro. Le problème n'est pas une erreur de ML, mais l'alignement des features entre le laboratoire et le terrain.</p>
+    <p data-lang="en">On the method side, the pipeline avoids the classic data-leakage traps: the scaler, encoders and winsorization thresholds are fit on training data only, SMOTE is applied inside the cross-validation folds, and selection is on macro-F1. The problem is not an ML mistake but feature alignment between the lab and the field.</p>
+  </div>
+
+  <h2 data-lang="fr">Ce que le projet démontre, et ce qu'il ne prétend pas</h2>
+  <h2 data-lang="en">What the project demonstrates, and what it doesn't claim</h2>
+  <p data-lang="fr"><strong>Il démontre</strong> un pipeline ML complet et reproductible, propre côté fuite de données, et une interface opérationnelle de bout en bout (capture → features → modèle → explication SHAP). <strong>Il ne prétend pas</strong> détecter des intrusions sur du trafic réel : l'extracteur live ne reproduit pas les features d'entraînement, la latence n'a pas été mesurée, et aucun taux de faux positifs à volume réaliste n'a été établi.</p>
+  <p data-lang="en"><strong>It demonstrates</strong> a complete, reproducible ML pipeline, clean on the leakage side, and an end-to-end operational interface (capture → features → model → SHAP explanation). <strong>It does not claim</strong> to detect intrusions on real traffic: the live extractor does not reproduce the training features, latency was not measured, and no false-positive rate at realistic volume was established.</p>
+  <p data-lang="fr">La vraie amélioration, bien plus que changer de modèle, serait de réentraîner sur un corpus récent (CIC-IDS-2018, CIC-IoT-2023) et surtout de fermer l'écart d'extraction des features.</p>
+  <p data-lang="en">The real improvement, far more than swapping the model, would be to retrain on a recent corpus (CIC-IDS-2018, CIC-IoT-2023) and, above all, to close the feature-extraction gap.</p>
+
+  <p style="margin-top:2.5rem;"><a href="https://github.com/ionzyn/AI-ML-POWERED-IDS" target="_blank" rel="noopener"><span data-lang="fr">Code source sur GitHub →</span><span data-lang="en">Source code on GitHub →</span></a></p>
+
+</article>
+</div>
+
+<nav class="article-nav">
+  <div class="wrap an-inner">
+    <a class="back-link" href="../projects.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span data-lang="fr">Tous les projets</span><span data-lang="en">All projects</span></a>
+    <a class="link-arrow" href="eurusd-ml.html"><span data-lang="fr">Projet suivant : EUR/USD</span><span data-lang="en">Next project: EUR/USD</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</nav>
+
+</main>
+<script src="../js/main.js"></script>
+</body>
+</html>

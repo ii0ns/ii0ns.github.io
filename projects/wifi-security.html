@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem('ys-theme');if(t==='light'||t==='dark')d.setAttribute('data-theme',t);var q=(location.search.match(/[?&]lang=(fr|en)/)||[])[1];if(q)localStorage.setItem('ys-lang',q);var l=q||localStorage.getItem('ys-lang');d.setAttribute('lang',l==='en'?'en':'fr');}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sécurité Wi-Fi — attaques & défenses — Younes Sahraoui</title>
+<meta name="description" content="Evil Twin, désauthentification 802.11 et downgrade 802.1X/EAP étudiés en environnement contrôlé, avec leurs contre-mesures (PMF 802.11w, WPA3)." />
+<meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#1b1815" media="(prefers-color-scheme: dark)" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237a2e22'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%23faf6f0' text-anchor='middle'%3EYS%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body data-page-title-fr="Sécurité Wi-Fi — Younes Sahraoui" data-page-title-en="Wi-Fi security — Younes Sahraoui">
+
+<a class="skip" href="#content"><span data-lang="fr">Aller au contenu</span><span data-lang="en">Skip to content</span></a>
+
+<header class="subnav">
+  <div class="wrap nav">
+    <a class="back-link" href="../projects.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      <span data-lang="fr">Tous les projets</span><span data-lang="en">All projects</span>
+    </a>
+    <div class="nav-tools" style="margin-left:auto;">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-lang-btn="fr" aria-pressed="true">FR</button>
+        <button type="button" data-lang-btn="en" aria-pressed="false">EN</button>
+      </div>
+      <button type="button" class="icon-btn" data-theme-toggle aria-pressed="false" aria-label="Thème" title="Thème">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+
+<section class="article-head">
+  <div class="wrap">
+    <div class="kicker">
+      <span data-lang="fr">Laboratoire · 2025</span><span data-lang="en">Lab · 2025</span>
+      <span>·</span>
+      <span data-lang="fr">Avec <a href="https://github.com/ozyns" target="_blank" rel="noopener">Oussama Zayane</a> &amp; <a href="https://github.com/YoussefLeaf" target="_blank" rel="noopener">Youssef Chafik</a></span><span data-lang="en">With <a href="https://github.com/ozyns" target="_blank" rel="noopener">Oussama Zayane</a> &amp; <a href="https://github.com/YoussefLeaf" target="_blank" rel="noopener">Youssef Chafik</a></span>
+    </div>
+    <h1><span data-lang="fr">Sécurité Wi-Fi : trois attaques, trois défenses</span><span data-lang="en">Wi-Fi security: three attacks, three defences</span></h1>
+    <p class="standfirst" data-lang="fr">Étudier comment les réseaux sans fil cassent (Evil Twin, désauthentification, downgrade 802.1X/EAP), et surtout comment s'en protéger. Chaque attaque a été simulée dans un environnement contrôlé, puis mise en regard de sa contre-mesure.</p>
+    <p class="standfirst" data-lang="en">Studying how wireless networks break (Evil Twin, deauthentication, 802.1X/EAP downgrade), and above all how to defend them. Each attack was simulated in a controlled environment, then paired with its countermeasure.</p>
+    <div class="stack-row tags">
+      <span class="tag">Fluxion</span><span class="tag">aircrack-ng</span><span class="tag">hostapd</span><span class="tag">mdk4</span><span class="tag">Wireshark</span><span class="tag">EAPHammer</span>
+    </div>
+
+    <div class="glance">
+      <div class="g"><div class="gk" data-lang="fr">Attaques étudiées</div><div class="gk" data-lang="en">Attacks studied</div><div class="gv num">3</div></div>
+      <div class="g"><div class="gk" data-lang="fr">Protocole visé</div><div class="gk" data-lang="en">Target protocol</div><div class="gv">802.11 · 802.1X</div></div>
+      <div class="g"><div class="gk" data-lang="fr">Défense clé</div><div class="gk" data-lang="en">Key defence</div><div class="gv">802.11w · WPA3</div></div>
+      <div class="g"><div class="gk" data-lang="fr">Cadre</div><div class="gk" data-lang="en">Scope</div><div class="gv" data-lang="fr">Contrôlé</div><div class="gv" data-lang="en">Controlled</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+<article class="prose">
+
+  <dl class="case-summary">
+    <div><dt><span data-lang="fr">Contexte</span><span data-lang="en">Context</span></dt><dd><span data-lang="fr">Laboratoire en groupe (3) avec Oussama Zayane et Youssef Chafik (2025).</span><span data-lang="en">Team lab (3) with Oussama Zayane and Youssef Chafik (2025).</span></dd></div>
+    <div><dt><span data-lang="fr">Objectif</span><span data-lang="en">Goal</span></dt><dd><span data-lang="fr">Comprendre trois attaques Wi-Fi « par conception » et, surtout, leurs contre-mesures.</span><span data-lang="en">Understand three by-design Wi-Fi attacks and, above all, their countermeasures.</span></dd></div>
+    <div><dt><span data-lang="fr">Approche</span><span data-lang="en">Approach</span></dt><dd><span data-lang="fr">Evil Twin, désauthentification 802.11 et downgrade 802.1X/EAP, simulés en environnement contrôlé.</span><span data-lang="en">Evil Twin, 802.11 deauthentication and 802.1X/EAP downgrade, simulated in a controlled environment.</span></dd></div>
+    <div><dt><span data-lang="fr">Résultat</span><span data-lang="en">Result</span></dt><dd><span data-lang="fr">Chaque attaque reproduite et expliquée, avec sa contre-mesure (<strong>PMF 802.11w, WPA3</strong>, EAP validé par certificat).</span><span data-lang="en">Each attack reproduced and explained, with its countermeasure (<strong>PMF 802.11w, WPA3</strong>, certificate-validated EAP).</span></dd></div>
+  </dl>
+
+  <p data-lang="fr">Les trois attaques visent des faiblesses de conception du Wi-Fi, surtout l'absence d'authentification des trames de gestion : c'est ce qui justifie le 802.11w et le WPA3.</p>
+  <p data-lang="en">All three attacks target design weaknesses in Wi-Fi, chiefly the lack of authentication on management frames: that is what 802.11w and WPA3 exist to fix.</p>
+
+  <h2 data-lang="fr">1. Evil Twin (jumeau malveillant)</h2>
+  <h2 data-lang="en">1. Evil Twin</h2>
+  <p data-lang="fr">Avec Fluxion, on capture d'abord le handshake WPA2 d'un réseau cible, puis on crée un point d'accès portant le même SSID. Les clients légitimes sont déconnectés ; en se reconnectant, certains tombent sur un portail captif de phishing qui leur réclame la clé Wi-Fi. La clé saisie est validée contre le handshake capturé : l'attaque n'aboutit que si le mot de passe est correct.</p>
+  <p data-lang="en">With Fluxion, you first capture a target network's WPA2 handshake, then stand up an access point with the same SSID. Legitimate clients are disconnected; on reconnecting, some land on a phishing captive portal asking for the Wi-Fi key. The entered key is validated against the captured handshake: the attack only succeeds if the password is correct.</p>
+
+  <figure>
+    <img src="../assets/img/wifi/im5.jpg" alt="A phone showing two identical pen_test networks, the rogue one on top" loading="lazy" />
+    <figcaption data-lang="fr">Du point de vue de la victime : deux réseaux au même nom, le jumeau malveillant placé en tête de liste.</figcaption>
+    <figcaption data-lang="en">From the victim's view: two networks with the same name, the malicious twin at the top of the list.</figcaption>
+  </figure>
+
+  <div class="callout">
+    <span class="co-label" data-lang="fr">Fait vs interprétation</span><span class="co-label" data-lang="en">Fact vs interpretation</span>
+    <div class="fact-chain">
+      <div class="fc"><span class="fl" data-lang="fr">Fait</span><span class="fl" data-lang="en">Fact</span><span class="ft" data-lang="fr">Deux réseaux au même SSID coexistent ; le portail capte la saisie de l'utilisateur.</span><span class="ft" data-lang="en">Two networks share the SSID; the portal captures the user's input.</span></div>
+      <div class="fc interp"><span class="fl" data-lang="fr">Interprétation</span><span class="fl" data-lang="en">Interpretation</span><span class="ft" data-lang="fr">La vulnérabilité exploitée est humaine autant que protocolaire : rien ne distingue visuellement le vrai du faux pour l'utilisateur.</span><span class="ft" data-lang="en">The exploited vulnerability is as human as it is protocol-level: nothing visually tells the user real from fake.</span></div>
+    </div>
+  </div>
+
+  <h2 data-lang="fr">2. Désauthentification (802.11)</h2>
+  <h2 data-lang="en">2. Deauthentication (802.11)</h2>
+  <p data-lang="fr">Une attaque de déni de service qui envoie de fausses trames de deauth pour déconnecter les clients d'un point d'accès. Elle sert aussi de brique à l'Evil Twin (forcer la reconnexion) et à la capture du handshake en quatre étapes, que l'on peut ensuite analyser dans Wireshark.</p>
+  <p data-lang="en">A denial-of-service attack that sends forged deauth frames to disconnect clients from an access point. It also acts as a building block for the Evil Twin (forcing reconnection) and for capturing the four-way handshake, which can then be analysed in Wireshark.</p>
+
+  <h2 data-lang="fr">3. Downgrade 802.1X/EAP</h2>
+  <h2 data-lang="en">3. 802.1X/EAP downgrade</h2>
+  <p data-lang="fr">Contre un réseau d'entreprise, l'idée est de monter un faux point d'accès (EAPHammer + FreeRADIUS) qui force une méthode d'authentification EAP faible pour récupérer les identifiants. Cette partie est restée au stade du <strong>scénario documenté</strong> : l'adaptateur USB disponible ne permettait ni de diffuser un réseau d'entreprise ni d'injecter des paquets, une limite matérielle que nous avons préféré expliciter plutôt que masquer.</p>
+  <p data-lang="en">Against an enterprise network, the idea is to stand up a rogue access point (EAPHammer + FreeRADIUS) that forces a weak EAP authentication method to harvest credentials. This part stayed at the <strong>documented-scenario</strong> stage: the available USB adapter could neither broadcast an enterprise network nor inject packets, a hardware limit we chose to state rather than hide.</p>
+
+  <div class="callout">
+    <span class="co-label" data-lang="fr">Côté défense</span><span class="co-label" data-lang="en">On the defensive side</span>
+    <p data-lang="fr">Activer les trames de gestion protégées (<strong>PMF / 802.11w</strong>) pour rejeter les fausses trames de deauth ; privilégier le <strong>WPA3</strong> ; utiliser un mot de passe long et complexe ; vérifier les réseaux avant de s'y connecter et éviter la connexion automatique aux SSID publics ; désactiver les méthodes EAP faibles côté système. Les versions récentes de Windows, Android, iOS, macOS et Linux sont déjà immunisées contre le downgrade EAP par défaut.</p>
+    <p data-lang="en">Enable protected management frames (<strong>PMF / 802.11w</strong>) to reject forged deauth frames; prefer <strong>WPA3</strong>; use a long, complex passphrase; verify networks before connecting and avoid auto-joining public SSIDs; disable weak EAP methods at the OS level. Recent versions of Windows, Android, iOS, macOS and Linux are already immune to the EAP downgrade by default.</p>
+  </div>
+
+  <div class="callout warn">
+    <span class="co-label" data-lang="fr">Cadre légal</span><span class="co-label" data-lang="en">Legal note</span>
+    <p data-lang="fr">Toutes les simulations ont été menées dans un environnement contrôlé, sur des réseaux de test. Reproduire une attaque Wi-Fi sans autorisation explicite du propriétaire est illégal.</p>
+    <p data-lang="en">All simulations were carried out in a controlled environment, on test networks. Reproducing a Wi-Fi attack without the owner's explicit authorization is illegal.</p>
+  </div>
+
+</article>
+
+<details class="walkthrough">
+  <summary><span data-lang="fr">Détails — le lab Evil Twin (Fluxion)</span><span data-lang="en">Details — the Evil Twin lab (Fluxion)</span></summary>
+  <div class="prose" style="margin-top:1.6rem;">
+  <h2 data-lang="fr">L'outil : Fluxion</h2>
+  <h2 data-lang="en">The tool: Fluxion</h2>
+  <p data-lang="fr">Fluxion automatise toute la chaîne offensive en orchestrant une dizaine d'outils (aircrack-ng, hostapd, mdk4, dnsspoof, dhcpd, lighttpd…) derrière deux modes : <strong>Handshake Snooper</strong>, qui capture le handshake WPA2, et <strong>Captive Portal</strong>, qui monte le faux point d'accès et son portail de phishing. Le premier prépare la preuve cryptographique, le second l'exploite.</p>
+  <p data-lang="en">Fluxion automates the whole offensive chain, orchestrating a dozen tools (aircrack-ng, hostapd, mdk4, dnsspoof, dhcpd, lighttpd…) behind two modes: <strong>Handshake Snooper</strong>, which captures the WPA2 handshake, and <strong>Captive Portal</strong>, which stands up the rogue access point and its phishing portal. The first prepares the cryptographic proof, the second puts it to use.</p>
+
+  <figure>
+    <img src="../assets/img/wifi/im2.png" alt="Fluxion's attack-selection menu: Captive Portal or Handshake Snooper" loading="lazy" />
+    <figcaption data-lang="fr">Les deux modes de Fluxion : d'abord capturer le handshake (Handshake Snooper), puis monter le portail captif du jumeau (Captive Portal).</figcaption>
+    <figcaption data-lang="en">Fluxion's two modes: first capture the handshake (Handshake Snooper), then stand up the twin's captive portal (Captive Portal).</figcaption>
+  </figure>
+
+  <h2 data-lang="fr">Étape 1 : capturer le handshake</h2>
+  <h2 data-lang="en">Step 1: capture the handshake</h2>
+  <p data-lang="fr">Pourquoi d'abord capturer un handshake ? Parce que l'attaque a besoin d'un moyen de <strong>vérifier</strong> que le mot de passe saisi par la victime est le bon. Le handshake WPA2 en quatre étapes (échangé quand un client se connecte) sert précisément de référence cryptographique.</p>
+  <p data-lang="en">Why capture a handshake first? Because the attack needs a way to <strong>verify</strong> that the password the victim types is the right one. The four-way WPA2 handshake (exchanged when a client connects) serves exactly as that cryptographic reference.</p>
+  <p data-lang="fr">Fluxion scanne les réseaux à portée, on sélectionne la cible, puis il force les clients à se reconnecter (via mdk4) pour capturer le handshake.</p>
+  <p data-lang="en">Fluxion scans nearby networks, you pick the target, then it forces clients to reconnect (via mdk4) to capture the handshake.</p>
+
+  <figure>
+    <img src="../assets/img/wifi/im3.png" alt="Fluxion scanning for nearby access points" loading="lazy" />
+    <figcaption data-lang="fr">Le scanner de Fluxion liste les points d'accès et leurs clients.</figcaption>
+    <figcaption data-lang="en">Fluxion's scanner lists access points and their clients.</figcaption>
+  </figure>
+
+  <p data-lang="fr">Une fois le handshake capturé, Fluxion le confirme : un hash valide est détecté et enregistré dans sa base. C'est cette empreinte qui servira, plus tard, à valider <strong>hors ligne</strong> le mot de passe saisi par la victime, sans Internet et sans force brute.</p>
+  <p data-lang="en">Once the handshake is captured, Fluxion confirms it: a valid hash is detected and stored in its database. That fingerprint is what later validates the victim's password <strong>offline</strong>, with no internet and no brute force.</p>
+
+  <figure>
+    <img src="../assets/img/wifi/im4.png" alt="Fluxion Handshake Snooper log reporting a valid hash detected and saved" loading="lazy" />
+    <figcaption data-lang="fr">Preuve de capture : « a valid hash was detected and saved ». Le handshake WPA2 est enregistré dans la base de Fluxion.</figcaption>
+    <figcaption data-lang="en">Capture proof: "a valid hash was detected and saved". The WPA2 handshake is stored in Fluxion's database.</figcaption>
+  </figure>
+
+  <h2 data-lang="fr">Étape 2 : le jumeau et son portail</h2>
+  <h2 data-lang="en">Step 2: the twin and its portal</h2>
+  <p data-lang="fr">Fluxion crée alors un point d'accès au <strong>même SSID</strong> que la cible et désauthentifie en continu les utilisateurs du vrai réseau. Déconnectés, ils voient deux réseaux au même nom. Beaucoup choisissent le jumeau, souvent affiché en tête de liste.</p>
+  <p data-lang="en">Fluxion then creates an access point with the <strong>same SSID</strong> as the target and continuously deauthenticates the real network's users. Disconnected, they see two networks with the same name. Many pick the twin, often shown at the top of the list.</p>
+
+  <figure>
+    <img src="../assets/img/wifi/image19.png" alt="Fluxion running the full evil-twin stack: rogue AP, DHCP, DNS spoof, portal and deauth jammer" loading="lazy" />
+    <figcaption data-lang="fr">L'attaque complète en action : le faux point d'accès « pen_test » (airbase-ng), son DHCP et son DNS spoofé, le serveur du portail, et à droite le brouilleur qui désauthentifie en continu le vrai réseau (plus de 270 000 trames envoyées).</figcaption>
+    <figcaption data-lang="en">The full attack in action: the rogue "pen_test" access point (airbase-ng), its DHCP and spoofed DNS, the portal server, and on the right the jammer continuously deauthenticating the real network (over 270,000 frames sent).</figcaption>
+  </figure>
+
+  <p data-lang="fr">En se connectant au jumeau, la victime est redirigée vers un portail captif qui réclame la clé Wi-Fi « pour se reconnecter ». La clé saisie est comparée au handshake capturé : si elle correspond, l'attaque réussit ; sinon, le portail redemande le mot de passe. L'attaquant n'a jamais eu à casser quoi que ce soit.</p>
+  <p data-lang="en">On connecting to the twin, the victim is redirected to a captive portal asking for the Wi-Fi key "to reconnect". The entered key is compared to the captured handshake: if it matches, the attack succeeds; otherwise the portal asks again. The attacker never had to crack anything.</p>
+
+  <figure>
+    <img src="../assets/img/wifi/im6.jpg" alt="Fake NETGEAR captive portal asking for the WPA2 password and rejecting a wrong entry" loading="lazy" />
+    <figcaption data-lang="fr">Le portail captif : une fausse page « NETGEAR genie » réclame la clé WPA2 pendant que la victime est connectée au réseau ouvert « pen_test ». Le message « The password you've entered is incorrect » montre que la saisie est confrontée au handshake : seule la vraie clé est acceptée.</figcaption>
+    <figcaption data-lang="en">The captive portal: a fake "NETGEAR genie" page asks for the WPA2 key while the victim is connected to the open "pen_test" network. The "The password you've entered is incorrect" message shows the entry is checked against the handshake: only the real key is accepted.</figcaption>
+  </figure>
+
+  <h2 data-lang="fr">Comment s'en protéger</h2>
+  <h2 data-lang="en">How to defend against it</h2>
+  <ul>
+    <li data-lang="fr"><strong>802.11w (PMF)</strong> : les trames de gestion protégées empêchent les fausses trames de désauthentification, qui sont le déclencheur de toute l'attaque.</li>
+    <li data-lang="en"><strong>802.11w (PMF)</strong>: protected management frames block the forged deauthentication frames that trigger the whole attack.</li>
+    <li data-lang="fr"><strong>WPA3</strong> : son handshake (SAE) résiste bien mieux à ce type de capture-puis-vérification.</li>
+    <li data-lang="en"><strong>WPA3</strong>: its handshake (SAE) resists this capture-then-verify pattern far better.</li>
+    <li data-lang="fr"><strong>Côté utilisateur</strong> : se méfier d'un réseau connu qui redemande soudain le mot de passe via une page web, désactiver la connexion automatique aux SSID publics, et utiliser un VPN de confiance sur les réseaux inconnus.</li>
+    <li data-lang="en"><strong>User side</strong>: be wary of a known network suddenly asking for the password through a web page, disable auto-join for public SSIDs, and use a trusted VPN on unknown networks.</li>
+    <li data-lang="fr"><strong>Côté administrateur</strong> : surveiller l'apparition de points d'accès dupliqués et les variations anormales de puissance de signal.</li>
+    <li data-lang="en"><strong>Admin side</strong>: monitor for duplicate access points and abnormal signal-strength changes.</li>
+  </ul>
+
+  <div class="callout warn">
+    <span class="co-label" data-lang="fr">Rappel légal</span><span class="co-label" data-lang="en">Legal reminder</span>
+    <p data-lang="fr">Reproduire une attaque Evil Twin sans l'autorisation explicite du propriétaire du réseau est illégal. Les tests de sécurité se mènent sur des environnements que l'on possède ou pour lesquels on a un accord écrit.</p>
+    <p data-lang="en">Reproducing an Evil Twin attack without the network owner's explicit authorization is illegal. Security testing is done on environments you own or have written agreement for.</p>
+  </div>
+  </div>
+</details>
+</div>
+
+<nav class="article-nav">
+  <div class="wrap an-inner">
+    <a class="back-link" href="../projects.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span data-lang="fr">Tous les projets</span><span data-lang="en">All projects</span></a>
+    <a class="link-arrow" href="pfe-ids.html"><span data-lang="fr">Revenir au premier projet</span><span data-lang="en">Back to the first project</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</nav>
+
+</main>
+<script src="../js/main.js"></script>
+</body>
+</html>

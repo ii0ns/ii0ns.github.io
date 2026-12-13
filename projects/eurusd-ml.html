@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem('ys-theme');if(t==='light'||t==='dark')d.setAttribute('data-theme',t);var q=(location.search.match(/[?&]lang=(fr|en)/)||[])[1];if(q)localStorage.setItem('ys-lang',q);var l=q||localStorage.getItem('ys-lang');d.setAttribute('lang',l==='en'?'en':'fr');}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Prévision EUR/USD par ML — Younes Sahraoui</title>
+<meta name="description" content="Prédire le rendement quotidien de l'EUR/USD avec un Random Forest : un résultat négatif rigoureux, où corriger une fuite de données valait mieux qu'un score flatteur." />
+<meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#1b1815" media="(prefers-color-scheme: dark)" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237a2e22'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%23faf6f0' text-anchor='middle'%3EYS%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body data-page-title-fr="Prévision EUR/USD par ML — Younes Sahraoui" data-page-title-en="EUR/USD forecasting with ML — Younes Sahraoui">
+
+<a class="skip" href="#content"><span data-lang="fr">Aller au contenu</span><span data-lang="en">Skip to content</span></a>
+
+<header class="subnav">
+  <div class="wrap nav">
+    <a class="back-link" href="../projects.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      <span data-lang="fr">Tous les projets</span><span data-lang="en">All projects</span>
+    </a>
+    <div class="nav-tools" style="margin-left:auto;">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-lang-btn="fr" aria-pressed="true">FR</button>
+        <button type="button" data-lang-btn="en" aria-pressed="false">EN</button>
+      </div>
+      <button type="button" class="icon-btn" data-theme-toggle aria-pressed="false" aria-label="Thème" title="Thème">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+
+<section class="article-head">
+  <div class="wrap">
+    <div class="kicker">
+      <span data-lang="fr">Projet ML · 2025</span><span data-lang="en">ML project · 2025</span>
+      <span>·</span>
+      <span data-lang="fr">Avec <a href="https://github.com/ozyns" target="_blank" rel="noopener">Oussama Zayane</a> &amp; <a href="https://github.com/YoussefLeaf" target="_blank" rel="noopener">Youssef Chafik</a></span><span data-lang="en">With <a href="https://github.com/ozyns" target="_blank" rel="noopener">Oussama Zayane</a> &amp; <a href="https://github.com/YoussefLeaf" target="_blank" rel="noopener">Youssef Chafik</a></span>
+    </div>
+    <h1><span data-lang="fr">Prédire l'EUR/USD : un échec d'hypothèse, pas de méthode</span><span data-lang="en">Predicting EUR/USD: a failure of the hypothesis, not the method</span></h1>
+    <p class="standfirst" data-lang="fr">Nous avons voulu prédire le rendement quotidien de l'EUR/USD avec un Random Forest. Le modèle n'a aucun avantage réel. Mais le plus instructif a été de débusquer, puis corriger, une fuite de données qui faisait croire le contraire.</p>
+    <p class="standfirst" data-lang="en">We set out to predict the daily EUR/USD return with a Random Forest. The model has no real edge. The most instructive part was finding, then fixing, a data leak that made it look otherwise.</p>
+    <div class="stack-row tags">
+      <span class="tag">Python</span><span class="tag">scikit-learn</span><span class="tag">Random Forest</span><span class="tag">yfinance</span><span class="tag">pandas</span><span class="tag">walk-forward</span>
+    </div>
+
+    <div class="glance">
+      <div class="g"><div class="gk" data-lang="fr">Période</div><div class="gk" data-lang="en">Range</div><div class="gv">2015 → 2025</div></div>
+      <div class="g"><div class="gk" data-lang="fr">R² (rendements)</div><div class="gk" data-lang="en">R² (returns)</div><div class="gv num">0.006</div></div>
+      <div class="g"><div class="gk" data-lang="fr">Direction</div><div class="gk" data-lang="en">Direction</div><div class="gv num">51%</div></div>
+      <div class="g"><div class="gk" data-lang="fr">Walk-forward</div><div class="gk" data-lang="en">Walk-forward</div><div class="gv">p &gt; 0.47</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+<article class="prose">
+
+  <dl class="case-summary">
+    <div><dt><span data-lang="fr">Contexte</span><span data-lang="en">Context</span></dt><dd><span data-lang="fr">Projet en groupe (2025) avec Oussama Zayane et Youssef Chafik, machine learning appliqué à la finance.</span><span data-lang="en">Team project (2025) with Oussama Zayane and Youssef Chafik, machine learning applied to finance.</span></dd></div>
+    <div><dt><span data-lang="fr">Objectif</span><span data-lang="en">Goal</span></dt><dd><span data-lang="fr">Un Random Forest peut-il anticiper le signe du rendement quotidien de l'EUR/USD ?</span><span data-lang="en">Can a Random Forest anticipate the sign of the daily EUR/USD return?</span></dd></div>
+    <div><dt><span data-lang="fr">Équipe</span><span data-lang="en">Team</span></dt><dd><span data-lang="fr">Travail partagé : conception, implémentation et validation.</span><span data-lang="en">Shared work: design, implementation and validation.</span></dd></div>
+    <div><dt><span data-lang="fr">Résultat</span><span data-lang="en">Result</span></dt><dd><span data-lang="fr">Non : R² ≈ 0,006, direction ≈ 51 %, non significatif en walk-forward. La vraie valeur : <strong>débusquer et corriger une fuite de données</strong>.</span><span data-lang="en">No: R² ≈ 0.006, direction ≈ 51%, not significant walk-forward. The real value: <strong>finding and fixing a data leak</strong>.</span></dd></div>
+  </dl>
+
+  <p class="lead" data-lang="fr">L'hypothèse de départ : un modèle d'ensemble, nourri de features techniques (rendements passés, volatilité, moyennes mobiles) et de deux actifs corrélés (or, pétrole), pourrait-il anticiper le signe du mouvement quotidien de l'EUR/USD ? La réponse honnête est non, et c'est un résultat qui a de la valeur.</p>
+  <p class="lead" data-lang="en">The starting hypothesis: could an ensemble model, fed with technical features (past returns, volatility, moving averages) and two correlated assets (gold, oil), anticipate the sign of the daily EUR/USD move? The honest answer is no, and that result has value.</p>
+
+  <h2 data-lang="fr">Le dispositif</h2>
+  <h2 data-lang="en">The setup</h2>
+  <ul>
+    <li data-lang="fr"><strong>Données</strong> : cours de clôture quotidiens EUR/USD depuis Yahoo Finance (2015 → avril 2025), plus l'or et le pétrole, décalés d'un jour pour éviter de regarder le futur.</li>
+    <li data-lang="en"><strong>Data</strong>: daily EUR/USD closes from Yahoo Finance (2015 → April 2025), plus gold and oil, lagged by one day to avoid looking into the future.</li>
+    <li data-lang="fr"><strong>Cible</strong> : le rendement du lendemain (<code class="inline">return(t+1)</code>), un choix volontaire, bien plus honnête que de prédire le niveau de prix.</li>
+    <li data-lang="en"><strong>Target</strong>: the next-day return (<code class="inline">return(t+1)</code>), a deliberate choice, far more honest than predicting the price level.</li>
+    <li data-lang="fr"><strong>Modèle</strong> : Random Forest (200 arbres), avec une séparation entraînement/test strictement chronologique (2 110 jours d'entraînement, 528 de test), sans mélange aléatoire.</li>
+    <li data-lang="en"><strong>Model</strong>: Random Forest (200 trees), with a strictly chronological train/test split (2,110 training days, 528 test), no random shuffling.</li>
+  </ul>
+
+  <h2 data-lang="fr">Le piège : un R² de 0,95 qui ne veut rien dire</h2>
+  <h2 data-lang="en">The trap: a 0.95 R² that means nothing</h2>
+  <p data-lang="fr">Si l'on reconstruit le prix à partir du rendement prédit, on obtient un R² de <strong>0,953</strong>. Impressionnant, jusqu'à ce qu'on compare à une référence naïve : « demain = aujourd'hui ». Cette persistance obtient <strong>0,953 elle aussi</strong>. Autrement dit, le fameux 0,95 ne mesure que l'autocorrélation du prix, pas une once de compétence prédictive.</p>
+  <p data-lang="en">If you reconstruct the price from the predicted return, you get an R² of <strong>0.953</strong>. Impressive, until you compare it to a naive baseline: "tomorrow = today". That persistence baseline gets <strong>0.953 as well</strong>. In other words, the headline 0.95 only measures the price's autocorrelation, not an ounce of predictive skill.</p>
+
+  <div class="callout">
+    <span class="co-label" data-lang="fr">Fait vs interprétation</span><span class="co-label" data-lang="en">Fact vs interpretation</span>
+    <div class="fact-chain">
+      <div class="fc"><span class="fl" data-lang="fr">Fait</span><span class="fl" data-lang="en">Fact</span><span class="ft" data-lang="fr">R² sur le prix = 0,953 (modèle) vs 0,953 (persistance).</span><span class="ft" data-lang="en">Price R² = 0.953 (model) vs 0.953 (persistence).</span></div>
+      <div class="fc interp"><span class="fl" data-lang="fr">Interprétation</span><span class="fl" data-lang="en">Interpretation</span><span class="ft" data-lang="fr">Le modèle n'apporte rien de plus qu'une copie du dernier prix. La bonne métrique est le R² sur les rendements : 0,006.</span><span class="ft" data-lang="en">The model adds nothing over copying the last price. The right metric is R² on returns: 0.006.</span></div>
+      <div class="fc rec"><span class="fl" data-lang="fr">À retenir</span><span class="fl" data-lang="en">Takeaway</span><span class="ft" data-lang="fr">Pour une série financière, toujours battre une référence « random walk » avant de célébrer un score.</span><span class="ft" data-lang="en">For a financial series, always beat a random-walk baseline before celebrating a score.</span></div>
+    </div>
+  </div>
+
+  <h2 data-lang="fr">La vraie mesure : pile ou face</h2>
+  <h2 data-lang="en">The real measure: a coin flip</h2>
+  <p data-lang="fr">Sur ce qui compte (le signe du mouvement), le modèle atteint <strong>51,1 % de précision directionnelle</strong>, en dessous du taux de la classe majoritaire (≈ 53 %). Une validation walk-forward sur six plis donne des précisions comprises entre 44,7 % et 51,9 %, avec des p-values toutes supérieures à 0,47 : rien de statistiquement distinguable du hasard.</p>
+  <p data-lang="en">On what matters (the sign of the move), the model reaches <strong>51.1% directional accuracy</strong>, below the majority-class rate (≈ 53%). A walk-forward validation over six folds gives accuracies between 44.7% and 51.9%, with p-values all above 0.47: nothing statistically distinguishable from chance.</p>
+
+  <h2 data-lang="fr">La fuite de données, trouvée et corrigée</h2>
+  <h2 data-lang="en">The data leak, found and fixed</h2>
+  <p data-lang="fr">Une version antérieure semblait atteindre ~75 % de précision directionnelle. Trop beau : des features utilisaient la clôture du jour même pour prédire ce même jour, une fuite du futur. Une fois les features recalées strictement sur le passé, le « signal » s'est évaporé. C'est précisément ce que doit faire une démarche rigoureuse : se méfier d'un bon score et aller vérifier d'où il vient.</p>
+  <p data-lang="en">An earlier version seemed to reach ~75% directional accuracy. Too good: some features used the same day's close to predict that same day, a leak from the future. Once the features were re-anchored strictly to the past, the "signal" evaporated. That is exactly what a rigorous approach should do: distrust a good score and go check where it comes from.</p>
+
+  <div class="callout">
+    <span class="co-label" data-lang="fr">Ce qui est fait au propre</span><span class="co-label" data-lang="en">What's done right</span>
+    <p data-lang="fr">Pas de mélange aléatoire sur une série temporelle, une séparation chronologique, une référence naïve explicite, une cible en rendement et une validation walk-forward avec p-values. Le code final est propre : son mérite est de produire un résultat négatif crédible plutôt qu'un score trompeur.</p>
+    <p data-lang="en">No random shuffle on a time series, a chronological split, an explicit naive baseline, a return target and a walk-forward validation with p-values. The final code is clean: its merit is producing a credible negative result rather than a misleading score.</p>
+  </div>
+
+  <h2 data-lang="fr">Conclusion</h2>
+  <h2 data-lang="en">Conclusion</h2>
+  <p data-lang="fr">Le projet ne démontre pas que l'EUR/USD est imprévisible en général, seulement qu'<em>un</em> modèle, sur <em>un</em> jeu de features, à <em>une</em> fréquence, n'y trouve aucun avantage exploitable, sur un échantillon de test de taille modeste. À cet horizon, le marché est efficient, et aucune stratégie profitable ne peut être revendiquée (d'autant qu'aucun coût de transaction n'a été modélisé). L'échec porte sur l'hypothèse ; la rigueur, elle, est la réussite.</p>
+  <p data-lang="en">The project does not prove EUR/USD is unpredictable in general, only that <em>one</em> model, on <em>one</em> feature set, at <em>one</em> frequency, finds no exploitable edge, on a modest test sample. At this horizon the market is efficient, and no profitable strategy can be claimed (all the more so since no transaction cost was modelled). The failure is in the hypothesis; the rigour is the success.</p>
+
+  <p style="margin-top:2.5rem;"><a href="https://github.com/ii0ns/eurusd-ml-forecasting" target="_blank" rel="noopener"><span data-lang="fr">Code source sur GitHub →</span><span data-lang="en">Source code on GitHub →</span></a></p>
+
+</article>
+</div>
+
+<nav class="article-nav">
+  <div class="wrap an-inner">
+    <a class="back-link" href="../projects.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span data-lang="fr">Tous les projets</span><span data-lang="en">All projects</span></a>
+    <a class="link-arrow" href="red-team-blue-team.html"><span data-lang="fr">Projet suivant : Red/Blue Team</span><span data-lang="en">Next project: Red/Blue Team</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</nav>
+
+</main>
+<script src="../js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem('ys-theme');if(t==='light'||t==='dark')d.setAttribute('data-theme',t);var q=(location.search.match(/[?&]lang=(fr|en)/)||[])[1];if(q)localStorage.setItem('ys-lang',q);var l=q||localStorage.getItem('ys-lang');d.setAttribute('lang',l==='en'?'en':'fr');}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Test d'intrusion Metasploitable 2 — Younes Sahraoui</title>
+<meta name="description" content="Un test d'intrusion complet sur Metasploitable 2, de la reconnaissance à la post-exploitation, avec un correctif documenté pour chaque faille." />
+<meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#1b1815" media="(prefers-color-scheme: dark)" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237a2e22'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%23faf6f0' text-anchor='middle'%3EYS%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body data-page-title-fr="Test d'intrusion Metasploitable 2 — Younes Sahraoui" data-page-title-en="Metasploitable 2 penetration test — Younes Sahraoui">
+
+<a class="skip" href="#content"><span data-lang="fr">Aller au contenu</span><span data-lang="en">Skip to content</span></a>
+
+<header class="subnav">
+  <div class="wrap nav">
+    <a class="back-link" href="../projects.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      <span data-lang="fr">Tous les projets</span><span data-lang="en">All projects</span>
+    </a>
+    <div class="nav-tools" style="margin-left:auto;">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-lang-btn="fr" aria-pressed="true">FR</button>
+        <button type="button" data-lang-btn="en" aria-pressed="false">EN</button>
+      </div>
+      <button type="button" class="icon-btn" data-theme-toggle aria-pressed="false" aria-label="Thème" title="Thème">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+
+<section class="article-head">
+  <div class="wrap">
+    <div class="kicker">
+      <span data-lang="fr">Laboratoire · 2025</span><span data-lang="en">Lab · 2025</span>
+      <span>·</span>
+      <span data-lang="fr">Avec <a href="https://github.com/YoussefLeaf" target="_blank" rel="noopener">Youssef Chafik</a> &amp; <a href="https://github.com/ozyns" target="_blank" rel="noopener">Oussama Zayane</a></span><span data-lang="en">With <a href="https://github.com/YoussefLeaf" target="_blank" rel="noopener">Youssef Chafik</a> &amp; <a href="https://github.com/ozyns" target="_blank" rel="noopener">Oussama Zayane</a></span>
+    </div>
+    <h1><span data-lang="fr">Test d'intrusion complet sur Metasploitable 2</span><span data-lang="en">Full penetration test on Metasploitable 2</span></h1>
+    <p class="standfirst" data-lang="fr">De la reconnaissance à la post-exploitation : plusieurs chemins d'entrée indépendants sur une cible volontairement vulnérable, chacun accompagné de son correctif. Nous avons mené ce test pour pratiquer une méthodologie répétable, pas seulement « lancer un exploit ».</p>
+    <p class="standfirst" data-lang="en">From reconnaissance to post-exploitation: several independent entry paths into a deliberately vulnerable target, each with its remediation. We ran this test to practise a repeatable methodology, not just to "run an exploit".</p>
+    <div class="stack-row tags">
+      <span class="tag">Kali Linux</span><span class="tag">Nmap</span><span class="tag">Metasploit</span><span class="tag">Hydra</span><span class="tag">Burp Suite</span><span class="tag">sqlmap</span><span class="tag">PostgreSQL</span><span class="tag">NFS / Samba</span>
+    </div>
+
+    <div class="glance">
+      <div class="g"><div class="gk" data-lang="fr">Ports scannés</div><div class="gk" data-lang="en">Ports scanned</div><div class="gv num">65 535</div></div>
+      <div class="g"><div class="gk" data-lang="fr">Vecteurs d'entrée</div><div class="gk" data-lang="en">Entry vectors</div><div class="gv num">5</div></div>
+      <div class="g"><div class="gk" data-lang="fr">Bases compromises</div><div class="gk" data-lang="en">Databases owned</div><div class="gv num">2</div></div>
+      <div class="g"><div class="gk" data-lang="fr">Environnement</div><div class="gk" data-lang="en">Environment</div><div class="gv" data-lang="fr">Lab isolé</div><div class="gv" data-lang="en">Isolated lab</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+<article class="prose">
+
+  <dl class="case-summary">
+    <div><dt><span data-lang="fr">Contexte</span><span data-lang="en">Context</span></dt><dd><span data-lang="fr">Laboratoire en groupe (3) avec Youssef Chafik et Oussama Zayane (2025).</span><span data-lang="en">Team lab (3) with Youssef Chafik and Oussama Zayane (2025).</span></dd></div>
+    <div><dt><span data-lang="fr">Objectif</span><span data-lang="en">Goal</span></dt><dd><span data-lang="fr">Mener un pentest complet, de la reconnaissance à la post-exploitation, sur une cible volontairement vulnérable.</span><span data-lang="en">Run a full pentest, from recon to post-exploitation, on a deliberately vulnerable target.</span></dd></div>
+    <div><dt><span data-lang="fr">Approche</span><span data-lang="en">Approach</span></dt><dd><span data-lang="fr">Scan des 65 535 ports, exploitation de plusieurs services mal durcis, attaque des bases, puis un correctif pour chaque faille.</span><span data-lang="en">Scan all 65,535 ports, exploit several poorly hardened services, attack the databases, then a fix for each finding.</span></dd></div>
+    <div><dt><span data-lang="fr">Résultat</span><span data-lang="en">Result</span></dt><dd><span data-lang="fr"><strong>5 vecteurs d'accès</strong> indépendants et <strong>2 bases</strong> compromises, chacun documenté avec sa remédiation.</span><span data-lang="en"><strong>5 independent access vectors</strong> and <strong>2 databases</strong> compromised, each documented with its remediation.</span></dd></div>
+  </dl>
+
+  <p class="lead" data-lang="fr">Metasploitable 2 est une machine Linux volontairement truffée de failles, publiée par Rapid7 à des fins d'apprentissage. Tout le travail a été mené dans un réseau VMware strictement isolé : ni l'hôte ni Internet n'étaient joignables.</p>
+  <p class="lead" data-lang="en">Metasploitable 2 is a Linux machine deliberately riddled with flaws, released by Rapid7 for learning. All the work was carried out in a strictly isolated VMware network: neither the host nor the internet was reachable.</p>
+
+  <figure>
+    <img src="../assets/img/metasploitable/im1.png" alt="VMware Virtual Network Editor showing an isolated host-only network" loading="lazy" />
+    <figcaption data-lang="fr">Le réseau virtuel « host-only » dédié, garant de l'isolement du laboratoire.</figcaption>
+    <figcaption data-lang="en">The dedicated host-only virtual network that keeps the lab isolated.</figcaption>
+  </figure>
+
+  <h2 data-lang="fr">Reconnaissance</h2>
+  <h2 data-lang="en">Reconnaissance</h2>
+  <p data-lang="fr">Un scan Nmap de la totalité des 65 535 ports TCP a révélé une surface d'attaque considérable : services « r » hérités, NFS, Samba, UnrealIRCd, PostgreSQL, un serveur web avec DVWA… Presque chaque service à l'écoute constitue un point d'entrée potentiel.</p>
+  <p data-lang="en">An Nmap scan of all 65,535 TCP ports revealed a sizeable attack surface: legacy "r" services, NFS, Samba, UnrealIRCd, PostgreSQL, a web server with DVWA… Almost every listening service is a potential entry point.</p>
+
+  <div class="callout">
+    <span class="co-label" data-lang="fr">Fait, observation, interprétation</span><span class="co-label" data-lang="en">Fact, observation, interpretation</span>
+    <div class="fact-chain">
+      <div class="fc"><span class="fl" data-lang="fr">Fait</span><span class="fl" data-lang="en">Fact</span><span class="ft" data-lang="fr">Le port 21 répond ; Nmap l'identifie comme vsftpd 2.3.4.</span><span class="ft" data-lang="en">Port 21 responds; Nmap identifies it as vsftpd 2.3.4.</span></div>
+      <div class="fc"><span class="fl" data-lang="fr">Observation</span><span class="fl" data-lang="en">Observation</span><span class="ft" data-lang="fr">Cette version précise est connue pour contenir une porte dérobée.</span><span class="ft" data-lang="en">This exact version is known to contain a backdoor.</span></div>
+      <div class="fc interp"><span class="fl" data-lang="fr">Interprétation</span><span class="fl" data-lang="en">Interpretation</span><span class="ft" data-lang="fr">C'est un point d'entrée candidat, à confirmer par un test, pas une vulnérabilité prouvée par le seul port ouvert.</span><span class="ft" data-lang="en">It's a candidate entry point, to be confirmed by testing, not a vulnerability proven by an open port alone.</span></div>
+    </div>
+  </div>
+
+  <h2 data-lang="fr">Les chemins d'exploitation</h2>
+  <h2 data-lang="en">The exploitation paths</h2>
+  <p data-lang="fr">Plutôt que de forcer un seul exploit, l'exercice a multiplié les vecteurs indépendants, pour montrer qu'un système mal durci offre toujours plus d'une porte :</p>
+  <p data-lang="en">Rather than forcing a single exploit, the exercise built up several independent vectors, to show that a poorly hardened system always offers more than one door:</p>
+  <ul>
+    <li data-lang="fr"><strong>Services « r » (512-514)</strong> : relations de confiance mal configurées autorisant un login distant sans mot de passe.</li>
+    <li data-lang="en"><strong>"r" services (512-514)</strong>: misconfigured trust relationships allowing passwordless remote login.</li>
+    <li data-lang="fr"><strong>NFS</strong> : la racine <code class="inline">/</code> exportée en écriture, et il suffit d'y déposer sa clé SSH dans les <code class="inline">authorized_keys</code> de root pour se connecter en root.</li>
+    <li data-lang="en"><strong>NFS</strong>: the root <code class="inline">/</code> exported writable, and dropping an SSH key into root's <code class="inline">authorized_keys</code> is enough to log in as root.</li>
+    <li data-lang="fr"><strong>Backdoors UnrealIRCd (6667) et Ingreslock (1524)</strong> : des portes dérobées historiques donnant un shell root quasi immédiat.</li>
+    <li data-lang="en"><strong>UnrealIRCd (6667) and Ingreslock (1524) backdoors</strong>: historical backdoors giving an almost immediate root shell.</li>
+    <li data-lang="fr"><strong>Samba</strong> : traversée par liens symboliques d'un partage inscriptible pour accéder à tout le système de fichiers.</li>
+    <li data-lang="en"><strong>Samba</strong>: symlink traversal from a writable share to reach the whole filesystem.</li>
+  </ul>
+
+  <figure>
+    <img src="../assets/img/metasploitable/im11.png" alt="Telnet to port 1524 landing directly as root@metasploitable" loading="lazy" />
+    <figcaption data-lang="fr">Backdoor Ingreslock : une simple connexion sur le port 1524 ouvre un shell root.</figcaption>
+    <figcaption data-lang="en">Ingreslock backdoor: a plain connection to port 1524 opens a root shell.</figcaption>
+  </figure>
+
+  <h2 data-lang="fr">Attaque des bases de données</h2>
+  <h2 data-lang="en">Attacking the databases</h2>
+  <p data-lang="fr">Côté données, le mot de passe PostgreSQL (super-utilisateur) a été cassé à l'Hydra, et une injection SQL sur DVWA, capturée à Burp Suite puis automatisée avec sqlmap, a permis d'énumérer les bases et d'extraire leurs tables.</p>
+  <p data-lang="en">On the data side, the PostgreSQL (superuser) password was cracked with Hydra, and an SQL injection on DVWA, captured with Burp Suite then automated with sqlmap, allowed enumerating the databases and extracting their tables.</p>
+
+  <figure>
+    <img src="../assets/img/metasploitable/im19.png" alt="sqlmap extracting the DVWA database tables" loading="lazy" />
+    <figcaption data-lang="fr">sqlmap extrait les tables de la base DVWA à partir d'une requête interceptée.</figcaption>
+    <figcaption data-lang="en">sqlmap extracting the DVWA database tables from an intercepted request.</figcaption>
+  </figure>
+
+  <div class="callout">
+    <span class="co-label" data-lang="fr">Ce qui en fait un vrai exercice</span><span class="co-label" data-lang="en">What makes it a real exercise</span>
+    <p data-lang="fr">Chaque faille est accompagnée de son correctif : purge des services obsolètes, <code class="inline">root_squash</code> et exports explicites pour NFS, mises à jour, politiques de mots de passe robustes, et principe du moindre privilège sur les comptes de base. Documenter la remédiation fait partie du test, pas seulement l'attaque.</p>
+    <p data-lang="en">Every finding comes with its fix: purging obsolete services, <code class="inline">root_squash</code> and explicit exports for NFS, updates, strong password policies, and least privilege on database accounts. Documenting remediation is part of the test, not just the attack.</p>
+  </div>
+
+  <p data-lang="fr">La cible est conçue pour être vulnérable : c'est la méthode qui compte, pas la difficulté, et rien ici ne transpose tel quel à un système durci. Les manipulations de post-exploitation (comptes de persistance, nettoyage de journaux) servaient seulement à illustrer l'impact complet d'une compromission, sur une cible d'entraînement isolée.</p>
+  <p data-lang="en">The target is built to be vulnerable: the method is what matters, not the difficulty, and nothing here transfers as-is to a hardened system. The post-exploitation steps (persistence accounts, log cleaning) only served to illustrate the full impact of a compromise, on an isolated training target.</p>
+
+</article>
+
+<details class="walkthrough">
+  <summary><span data-lang="fr">Détails — la chaîne d'exploitation (lab)</span><span data-lang="en">Details — the exploitation chain (lab)</span></summary>
+  <div class="prose" style="margin-top:1.6rem;">
+  <h2 data-lang="fr">Étape 1. Reconnaissance : que fait tourner la cible ?</h2>
+  <h2 data-lang="en">Step 1. Reconnaissance: what is the target running?</h2>
+  <p data-lang="fr">On ne peut attaquer que ce que l'on voit. La reconnaissance consiste à cartographier les services réseau exposés. Nous avons utilisé Nmap pour scanner l'intégralité des ports TCP, puis converti le résultat XML en page HTML lisible.</p>
+  <p data-lang="en">You can only attack what you can see. Reconnaissance means mapping the exposed network services. We used Nmap to scan all TCP ports, then converted the XML result into a readable HTML page.</p>
+
+  <pre class="code">nmap <span class="flag">-sV</span> <span class="flag">-p-</span> <span class="flag">-oX</span> scan.xml 192.168.67.129
+xsltproc scan.xml <span class="flag">-o</span> scan.html</pre>
+
+  <ul class="cmd-break">
+    <li><span class="fl">-sV</span><span data-lang="fr">détecte la version de chaque service, essentiel pour relier un port à une vulnérabilité connue.</span><span data-lang="en">detects each service's version, essential to tie a port to a known vulnerability.</span></li>
+    <li><span class="fl">-p-</span><span data-lang="fr">scanne les 65 535 ports TCP, pas seulement les plus courants.</span><span data-lang="en">scans all 65,535 TCP ports, not only the common ones.</span></li>
+    <li><span class="fl">-oX</span><span data-lang="fr">exporte en XML, que <code class="inline">xsltproc</code> transforme ensuite en rapport HTML.</span><span data-lang="en">exports to XML, which <code class="inline">xsltproc</code> then turns into an HTML report.</span></li>
+  </ul>
+
+  <h2 data-lang="fr">Étape 2. Exploitation : plusieurs portes, pas une</h2>
+  <h2 data-lang="en">Step 2. Exploitation: several doors, not one</h2>
+  <p data-lang="fr">Un bon test d'intrusion ne s'arrête pas à la première faille. Nous avons ouvert plusieurs chemins indépendants, chacun illustrant une classe de problème différente.</p>
+  <p data-lang="en">A good penetration test doesn't stop at the first flaw. We opened several independent paths, each illustrating a different class of problem.</p>
+
+  <h3 data-lang="fr">Un export NFS trop généreux</h3>
+  <h3 data-lang="en">An over-generous NFS export</h3>
+  <p data-lang="fr">NFS permet de partager des dossiers sur le réseau. Ici, la racine <code class="inline">/</code> du système était exportée en écriture, sans « root squash ». Autrement dit, un client distant pouvait écrire dans les fichiers de root. La technique : générer une paire de clés SSH, monter l'export, et ajouter sa clé publique aux <code class="inline">authorized_keys</code> de root.</p>
+  <p data-lang="en">NFS lets you share folders over the network. Here the system root <code class="inline">/</code> was exported writable, without "root squash", meaning a remote client could write into root's files. The technique: generate an SSH key pair, mount the export, and append the public key to root's <code class="inline">authorized_keys</code>.</p>
+
+  <p data-lang="fr"><strong>Correctif :</strong> ne jamais exporter <code class="inline">/</code>, remplacer les entrées génériques par des IP de confiance explicites, et imposer <code class="inline">root_squash</code>, <code class="inline">ro</code> et <code class="inline">sync</code>.</p>
+  <p data-lang="en"><strong>Fix:</strong> never export <code class="inline">/</code>, replace wildcard entries with explicit trusted IPs, and enforce <code class="inline">root_squash</code>, <code class="inline">ro</code> and <code class="inline">sync</code>.</p>
+
+  <h3 data-lang="fr">Une porte dérobée héritée : Ingreslock</h3>
+  <h3 data-lang="en">A legacy backdoor: Ingreslock</h3>
+  <p data-lang="fr">Certains ports ne demandent même pas d'exploit. Le port 1524 hébergeait un backdoor Ingreslock historique : s'y connecter en telnet donne directement un shell root.</p>
+  <p data-lang="en">Some ports don't even ask for an exploit. Port 1524 hosted a historical Ingreslock backdoor: connecting to it with telnet lands a root shell directly.</p>
+
+  <figure>
+    <img src="../assets/img/metasploitable/im11.png" alt="telnet to port 1524 giving a root shell" loading="lazy" />
+    <figcaption data-lang="fr">Preuve : <code>telnet 192.168.67.129 1524</code> aboutit sur <code>root@metasploitable</code>.</figcaption>
+    <figcaption data-lang="en">Evidence: <code>telnet 192.168.67.129 1524</code> lands on <code>root@metasploitable</code>.</figcaption>
+  </figure>
+
+  <h3 data-lang="fr">Les bases de données</h3>
+  <h3 data-lang="en">The databases</h3>
+  <p data-lang="fr">Le mot de passe du super-utilisateur PostgreSQL a été retrouvé par force brute avec Hydra (il valait simplement <code class="inline">postgres</code>). Pour DVWA, une application web volontairement vulnérable, nous avons intercepté une requête avec Burp Suite, puis laissé sqlmap exploiter l'injection SQL.</p>
+  <p data-lang="en">The PostgreSQL superuser password was recovered by brute force with Hydra (it was simply <code class="inline">postgres</code>). For DVWA, a deliberately vulnerable web app, we intercepted a request with Burp Suite, then let sqlmap exploit the SQL injection.</p>
+
+  <pre class="code">sqlmap <span class="flag">-r</span> request.txt <span class="flag">--batch</span> <span class="flag">-D</span> dvwa <span class="flag">--tables</span></pre>
+  <ul class="cmd-break">
+    <li><span class="fl">-r</span><span data-lang="fr">rejoue la requête HTTP interceptée (avec le cookie de session valide).</span><span data-lang="en">replays the intercepted HTTP request (with the valid session cookie).</span></li>
+    <li><span class="fl">-D dvwa</span><span data-lang="fr">cible la base DVWA.</span><span data-lang="en">targets the DVWA database.</span></li>
+    <li><span class="fl">--tables</span><span data-lang="fr">énumère ses tables, ici <code class="inline">users</code> et <code class="inline">guestbook</code>.</span><span data-lang="en">enumerates its tables, here <code class="inline">users</code> and <code class="inline">guestbook</code>.</span></li>
+  </ul>
+
+  <figure>
+    <img src="../assets/img/metasploitable/im19.png" alt="sqlmap listing DVWA tables" loading="lazy" />
+    <figcaption data-lang="fr">sqlmap confirme l'injection et liste les tables de DVWA.</figcaption>
+    <figcaption data-lang="en">sqlmap confirms the injection and lists the DVWA tables.</figcaption>
+  </figure>
+
+  <div class="callout warn">
+    <span class="co-label" data-lang="fr">À noter</span><span class="co-label" data-lang="en">Note</span>
+    <p data-lang="fr">Comme la cible est Metasploitable 2, les identifiants « cassés » par force brute étaient déjà connus : les listes de mots utilisées contenaient exactement les identifiants par défaut de cette VM. L'exercice démontre la méthode, pas la robustesse d'un véritable cassage de mot de passe.</p>
+    <p data-lang="en">Since the target is Metasploitable 2, the credentials "cracked" by brute force were already known: the wordlists contained exactly this VM's default credentials. The exercise demonstrates the method, not the strength of a real password crack.</p>
+  </div>
+
+  <h2 data-lang="fr">Ce que j'en retiens</h2>
+  <h2 data-lang="en">What I take away</h2>
+  <p data-lang="fr">La valeur d'un pentest ne tient pas au nombre de shells obtenus, mais à la clarté du récit : quel service, quelle faiblesse, quelle preuve, quel correctif. C'est cette discipline (séparer les faits des interprétations et documenter chaque étape) que j'essaie d'appliquer à chaque projet.</p>
+  <p data-lang="en">The value of a pentest isn't the number of shells obtained, but the clarity of the story: which service, which weakness, which evidence, which fix. It's that discipline (separating facts from interpretation and documenting every step) that I try to apply to every project.</p>
+  </div>
+</details>
+</div>
+
+<nav class="article-nav">
+  <div class="wrap an-inner">
+    <a class="back-link" href="../projects.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span data-lang="fr">Tous les projets</span><span data-lang="en">All projects</span></a>
+    <a class="link-arrow" href="netscan.html"><span data-lang="fr">Projet suivant : NetScan</span><span data-lang="en">Next project: NetScan</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</nav>
+
+</main>
+<script src="../js/main.js"></script>
+</body>
+</html>

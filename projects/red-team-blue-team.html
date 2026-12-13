@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem('ys-theme');if(t==='light'||t==='dark')d.setAttribute('data-theme',t);var q=(location.search.match(/[?&]lang=(fr|en)/)||[])[1];if(q)localStorage.setItem('ys-lang',q);var l=q||localStorage.getItem('ys-lang');d.setAttribute('lang',l==='en'?'en':'fr');}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Red Team meets Blue Team — Younes Sahraoui</title>
+<meta name="description" content="Attaque et défense d'un réseau segmenté WAN/LAN/DMZ avec Active Directory : 12 vulnérabilités, 5 exploitées jusqu'au Domain Admin, puis détection Snort." />
+<meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#1b1815" media="(prefers-color-scheme: dark)" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237a2e22'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%23faf6f0' text-anchor='middle'%3EYS%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body data-page-title-fr="Red Team meets Blue Team — Younes Sahraoui" data-page-title-en="Red Team meets Blue Team — Younes Sahraoui">
+
+<a class="skip" href="#content"><span data-lang="fr">Aller au contenu</span><span data-lang="en">Skip to content</span></a>
+
+<header class="subnav">
+  <div class="wrap nav">
+    <a class="back-link" href="../projects.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      <span data-lang="fr">Tous les projets</span><span data-lang="en">All projects</span>
+    </a>
+    <div class="nav-tools" style="margin-left:auto;">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-lang-btn="fr" aria-pressed="true">FR</button>
+        <button type="button" data-lang-btn="en" aria-pressed="false">EN</button>
+      </div>
+      <button type="button" class="icon-btn" data-theme-toggle aria-pressed="false" aria-label="Thème" title="Thème">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+
+<section class="article-head">
+  <div class="wrap">
+    <div class="kicker">
+      <span data-lang="fr">Projet académique · 2026</span><span data-lang="en">Academic project · 2026</span>
+      <span>·</span>
+      <span data-lang="fr">Avec <a href="https://github.com/YoussefLeaf" target="_blank" rel="noopener">Youssef Chafik</a> &amp; <a href="https://github.com/ozyns" target="_blank" rel="noopener">Oussama Zayane</a></span><span data-lang="en">With <a href="https://github.com/YoussefLeaf" target="_blank" rel="noopener">Youssef Chafik</a> &amp; <a href="https://github.com/ozyns" target="_blank" rel="noopener">Oussama Zayane</a></span>
+    </div>
+    <h1><span data-lang="fr">Red Team meets Blue Team : attaquer, puis défendre un réseau segmenté</span><span data-lang="en">Red Team meets Blue Team: attacking, then defending a segmented network</span></h1>
+    <p class="standfirst" data-lang="fr">Monter une infrastructure WAN / LAN / DMZ réaliste sous pfSense, avec un domaine Active Directory, puis jouer les deux rôles : l'attaquant qui compromet le domaine, et le défenseur qui déploie un IDS pour le repérer.</p>
+    <p class="standfirst" data-lang="en">Building a realistic WAN / LAN / DMZ infrastructure behind pfSense, with an Active Directory domain, then playing both roles: the attacker who compromises the domain, and the defender who deploys an IDS to catch it.</p>
+    <div class="stack-row tags">
+      <span class="tag">VMware</span><span class="tag">pfSense</span><span class="tag">Windows Server 2022</span><span class="tag">Active Directory</span><span class="tag">Snort</span><span class="tag">Metasploit</span><span class="tag">Impacket</span><span class="tag">Nmap</span>
+    </div>
+
+    <div class="glance">
+      <div class="g"><div class="gk" data-lang="fr">Vulnérabilités</div><div class="gk" data-lang="en">Vulnerabilities</div><div class="gv num">12</div></div>
+      <div class="g"><div class="gk" data-lang="fr">Exploitées</div><div class="gk" data-lang="en">Exploited</div><div class="gv num">5</div></div>
+      <div class="g"><div class="gk" data-lang="fr">Comptes exposés</div><div class="gk" data-lang="en">Accounts exposed</div><div class="gv num">198</div></div>
+      <div class="g"><div class="gk" data-lang="fr">Impact max</div><div class="gk" data-lang="en">Max impact</div><div class="gv">Domain Admin</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+<article class="prose">
+
+  <dl class="case-summary">
+    <div><dt><span data-lang="fr">Contexte</span><span data-lang="en">Context</span></dt><dd><span data-lang="fr">Projet académique en groupe (3) avec Youssef Chafik et Oussama Zayane (2026).</span><span data-lang="en">Academic team project (3) with Youssef Chafik and Oussama Zayane (2026).</span></dd></div>
+    <div><dt><span data-lang="fr">Objectif</span><span data-lang="en">Goal</span></dt><dd><span data-lang="fr">Monter une infrastructure WAN / LAN / DMZ réaliste (pfSense + Active Directory), puis l'attaquer et la défendre.</span><span data-lang="en">Build a realistic WAN / LAN / DMZ infrastructure (pfSense + Active Directory), then attack and defend it.</span></dd></div>
+    <div><dt><span data-lang="fr">Approche</span><span data-lang="en">Approach</span></dt><dd><span data-lang="fr">Reconnaissance, exploitation et mouvement latéral jusqu'au domaine, puis détection par IDS Snort, en lab isolé.</span><span data-lang="en">Reconnaissance, exploitation and lateral movement to the domain, then Snort-IDS detection, in an isolated lab.</span></dd></div>
+    <div><dt><span data-lang="fr">Résultat</span><span data-lang="en">Result</span></dt><dd><span data-lang="fr"><strong>12 vulnérabilités</strong> relevées, <strong>5 exploitées</strong> ; d'un bind LDAP anonyme à <strong>198 comptes</strong> exposés puis <strong>Domain Admin</strong>.</span><span data-lang="en"><strong>12 vulnerabilities</strong> found, <strong>5 exploited</strong>; from an anonymous LDAP bind to <strong>198 exposed accounts</strong> and <strong>Domain Admin</strong>.</span></dd></div>
+  </dl>
+
+  <p class="lead" data-lang="fr">L'objectif était de reproduire le cycle complet d'un engagement : reconnaissance, exploitation, mouvement latéral, puis réponse défensive, le tout dans un laboratoire entièrement isolé.</p>
+  <p class="lead" data-lang="en">The goal was to reproduce the full engagement cycle: reconnaissance, exploitation, lateral movement, then defensive response, all in a fully isolated lab.</p>
+
+  <h2 data-lang="fr">L'architecture</h2>
+  <h2 data-lang="en">The architecture</h2>
+  <p data-lang="fr">Trois zones de confiance distinctes, routées et filtrées par un pare-feu pfSense : un segment WAN pour les attaquants externes (reliés par un overlay Tailscale/WireGuard), un segment LAN avec une cible Windows et une machine « menace interne », et une DMZ hébergeant un Metasploitable exposé. Un domaine Active Directory complet (Windows Server 2022, <code class="inline">ad.lab</code>) a été ajouté pour les scénarios de mouvement latéral en entreprise.</p>
+  <p data-lang="en">Three distinct trust zones, routed and filtered by a pfSense firewall: a WAN segment for external attackers (linked through a Tailscale/WireGuard overlay), a LAN segment with a Windows target and an "insider threat" machine, and a DMZ hosting an exposed Metasploitable. A full Active Directory domain (Windows Server 2022, <code class="inline">ad.lab</code>) was added for enterprise lateral-movement scenarios.</p>
+
+  <figure>
+    <img src="../assets/img/red-team-blue-team/architecture.png" alt="Segmented WAN/LAN/DMZ lab with pfSense, showing the attack path from foothold to pivot" loading="lazy" />
+    <figcaption data-lang="fr">L'architecture du lab : trois zones de confiance (WAN, LAN, DMZ) séparées par pfSense et reliées par un overlay Tailscale/WireGuard. En rouge, le chemin d'attaque : foothold sur le Metasploitable en DMZ, puis pivot vers le poste Windows du LAN.</figcaption>
+    <figcaption data-lang="en">The lab architecture: three trust zones (WAN, LAN, DMZ) separated by pfSense and linked by a Tailscale/WireGuard overlay. In red, the attack path: foothold on the DMZ Metasploitable, then pivot to the Windows host on the LAN.</figcaption>
+  </figure>
+
+  <h2 data-lang="fr">La chaîne d'attaque, en bref</h2>
+  <h2 data-lang="en">The attack chain, in short</h2>
+  <p data-lang="fr">Le fil rouge : une seule mauvaise configuration (le <strong>bind LDAP anonyme</strong>) a suffi à exposer 198 comptes du domaine, puis, de proche en proche (mots de passe stockés en clair dans des champs de description, identifiants administrateur en dur dans un script PowerShell partagé), à obtenir un accès <strong>Domain Admin</strong> complet avec persistance.</p>
+  <p data-lang="en">The through-line: a single misconfiguration (<strong>anonymous LDAP bind</strong>) was enough to expose 198 domain accounts, then, step by step (passwords stored in clear in description fields, admin credentials hardcoded in a shared PowerShell script), to reach full <strong>Domain Admin</strong> access with persistence.</p>
+
+  <div class="callout">
+    <span class="co-label" data-lang="fr">Fait vs interprétation</span><span class="co-label" data-lang="en">Fact vs interpretation</span>
+    <div class="fact-chain">
+      <div class="fc"><span class="fl" data-lang="fr">Fait</span><span class="fl" data-lang="en">Fact</span><span class="ft" data-lang="fr">Un bind LDAP anonyme renvoie des attributs du domaine sans identifiants, dont <code>lockoutThreshold = 0</code> et <code>minPwdLength = 7</code>.</span><span class="ft" data-lang="en">An anonymous LDAP bind returns domain attributes with no credentials, including <code>lockoutThreshold = 0</code> and <code>minPwdLength = 7</code>.</span></div>
+      <div class="fc interp"><span class="fl" data-lang="fr">Interprétation</span><span class="fl" data-lang="en">Interpretation</span><span class="ft" data-lang="fr">Le bind anonyme est actif, les comptes ne se verrouillent jamais et la politique de mot de passe est faible : terrain idéal pour la brute force.</span><span class="ft" data-lang="en">Anonymous bind is on, accounts never lock out and the password policy is weak: ideal ground for brute force.</span></div>
+    </div>
+  </div>
+
+  <table class="data-table">
+    <thead><tr><th>ID</th><th data-lang="fr">Vulnérabilité</th><th data-lang="en">Vulnerability</th><th data-lang="fr">Sévérité</th><th data-lang="en">Severity</th><th data-lang="fr">Résultat</th><th data-lang="en">Outcome</th></tr></thead>
+    <tbody>
+      <tr><td>V01</td><td data-lang="fr">Bind LDAP anonyme + creds exposés</td><td data-lang="en">Anonymous LDAP bind + exposed creds</td><td><span class="sev crit">Critical</span></td><td data-lang="fr">Domain Admin + persistance</td><td data-lang="en">Domain Admin + persistence</td></tr>
+      <tr><td>V02</td><td>ZeroLogon (CVE-2020-1472)</td><td><span class="sev crit">Critical</span></td><td data-lang="fr">Échec (DC patché)</td><td data-lang="en">Failed (DC patched)</td></tr>
+      <tr><td>V03</td><td data-lang="fr">LDAP signing non imposé</td><td data-lang="en">LDAP signing not enforced</td><td><span class="sev high">High</span></td><td data-lang="fr">Confirmé, bloqué par le pare-feu</td><td data-lang="en">Confirmed, blocked by firewall</td></tr>
+      <tr><td>V04</td><td>AS-REP Roasting</td><td><span class="sev med">Medium</span></td><td data-lang="fr">Partiel (aucun compte sans pré-auth)</td><td data-lang="en">Partial (no account without pre-auth)</td></tr>
+      <tr><td>V05</td><td data-lang="fr">Session nulle SMB</td><td data-lang="en">SMB null session</td><td><span class="sev med">Medium</span></td><td data-lang="fr">Reconnaissance IPC$ / Users</td><td data-lang="en">IPC$ / Users recon</td></tr>
+    </tbody>
+  </table>
+
+  <p data-lang="fr">Côté DMZ, le backdoor <strong>vsftpd 2.3.4</strong> a donné un shell root, utilisé comme pivot vers le LAN, où un <strong>Windows XP SP3</strong> est tombé via MS08-067 jusqu'à l'accès SYSTEM. C'est le danger d'une segmentation insuffisante entre DMZ et réseau interne.</p>
+  <p data-lang="en">On the DMZ, the <strong>vsftpd 2.3.4</strong> backdoor gave a root shell, used as a pivot into the LAN, where a <strong>Windows XP SP3</strong> fell via MS08-067 up to SYSTEM access. That is the danger of insufficient segmentation between the DMZ and the internal network.</p>
+
+  <h2 data-lang="fr">La réponse défensive</h2>
+  <h2 data-lang="en">The defensive response</h2>
+  <p data-lang="fr">Un IDS <strong>Snort</strong> déployé sur pfSense a inspecté le trafic et levé des alertes sur les reverse shells issus de l'exploitation. L'exercice a aussi montré, honnêtement, les limites d'une détection purement par signatures face au trafic chiffré ou aux attaques lentes, d'où l'intérêt de la compléter par de la détection d'anomalies.</p>
+  <p data-lang="en">A <strong>Snort</strong> IDS deployed on pfSense inspected the traffic and raised alerts on the reverse shells from exploitation. The exercise also showed, honestly, the limits of purely signature-based detection against encrypted traffic or low-and-slow attacks, hence the value of pairing it with anomaly detection.</p>
+
+  <div class="callout">
+    <span class="co-label" data-lang="fr">Limites</span><span class="co-label" data-lang="en">Limitations</span>
+    <p data-lang="fr">Travail en environnement virtualisé isolé, à visée pédagogique. ZeroLogon a échoué (hôte patché) et V03 n'a pas pu être exploitée de l'extérieur : le pare-feu jouait son rôle, mais la faille reste exploitable depuis l'intérieur. Les résultats ne valent que pour cette configuration précise.</p>
+    <p data-lang="en">Work done in an isolated virtualized environment, for learning purposes. ZeroLogon failed (patched host) and V03 could not be exploited from outside: the firewall did its job, but the flaw remains exploitable from inside. The results hold only for this specific configuration.</p>
+  </div>
+
+</article>
+
+<details class="walkthrough">
+  <summary><span data-lang="fr">Détails — le chemin d'attaque AD (lab)</span><span data-lang="en">Details — the AD attack path (lab)</span></summary>
+  <div class="prose" style="margin-top:1.6rem;">
+  <h2 data-lang="fr">Étape 1 : confirmer la faiblesse</h2>
+  <h2 data-lang="en">Step 1: confirm the weakness</h2>
+  <p data-lang="fr">Avant d'exploiter, on vérifie. Une simple requête <code class="inline">ldapsearch</code> sans identifiants teste si le bind anonyme répond :</p>
+  <p data-lang="en">Before exploiting, you verify. A plain <code class="inline">ldapsearch</code> with no credentials tests whether the anonymous bind answers:</p>
+
+  <pre class="code">ldapsearch <span class="flag">-x</span> <span class="flag">-H</span> ldap://192.168.2.10 <span class="flag">-b</span> <span class="flag">"DC=ad,DC=lab"</span> <span class="flag">-s</span> base</pre>
+  <ul class="cmd-break">
+    <li><span class="fl">-x</span><span data-lang="fr">utilise l'authentification simple, ici aucune : c'est le test du bind anonyme.</span><span data-lang="en">uses simple authentication, here none: this is the anonymous-bind test.</span></li>
+    <li><span class="fl">-H</span><span data-lang="fr">l'URL du serveur LDAP (le contrôleur de domaine).</span><span data-lang="en">the LDAP server URL (the domain controller).</span></li>
+    <li><span class="fl">-b</span><span data-lang="fr">la base de recherche : la racine du domaine.</span><span data-lang="en">the search base: the domain root.</span></li>
+  </ul>
+
+  <h2 data-lang="fr">Étape 2 : énumérer, puis trouver l'erreur humaine</h2>
+  <h2 data-lang="en">Step 2: enumerate, then find the human error</h2>
+  <p data-lang="fr">Avec le bind anonyme, nous avons extrait la liste complète des comptes (<strong>198 utilisateurs</strong>). Mais la vraie faute n'était pas technique : plusieurs comptes avaient leur mot de passe stocké <strong>en clair dans le champ « description »</strong>, une mauvaise habitude de support (« mot de passe par défaut, à changer »).</p>
+  <p data-lang="en">With the anonymous bind, we extracted the full account list (<strong>198 users</strong>). But the real fault was not technical: several accounts had their password stored <strong>in clear text in the "description" field</strong>, a helpdesk bad habit ("default password, reset ASAP").</p>
+
+  <p data-lang="fr">C'est le cœur du facteur humain en sécurité : une mesure technique forte (chiffrement, Kerberos) ne protège de rien si une procédure met les mots de passe à la vue de tous.</p>
+  <p data-lang="en">This is the heart of the human factor in security: a strong technical control (encryption, Kerberos) protects nothing if a process puts passwords in plain sight.</p>
+
+  <h2 data-lang="fr">Étape 3 : de l'utilisateur au Domain Admin</h2>
+  <h2 data-lang="en">Step 3: from user to Domain Admin</h2>
+  <p data-lang="fr">Un de ces mots de passe nous a donné un premier compte valide. En explorant les partages SMB accessibles avec ce compte, nous avons trouvé un partage inscriptible contenant un script PowerShell de maintenance, avec les <strong>identifiants administrateur du domaine écrits en dur</strong>. La chaîne était bouclée.</p>
+  <p data-lang="en">One of those passwords gave us a first valid account. Exploring the SMB shares accessible with that account, we found a writable share holding a maintenance PowerShell script, with the <strong>Domain Administrator credentials hardcoded</strong>. The chain was complete.</p>
+
+  <table class="data-table">
+    <thead><tr><th>#</th><th data-lang="fr">Maillon</th><th data-lang="en">Link</th><th data-lang="fr">Ce qu'il apporte</th><th data-lang="en">What it yields</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td data-lang="fr">Bind LDAP anonyme</td><td data-lang="en">Anonymous LDAP bind</td><td data-lang="fr">198 comptes + politique</td><td data-lang="en">198 accounts + policy</td></tr>
+      <tr><td>2</td><td data-lang="fr">Mots de passe en clair (description)</td><td data-lang="en">Clear passwords (description)</td><td data-lang="fr">un compte valide</td><td data-lang="en">a valid account</td></tr>
+      <tr><td>3</td><td data-lang="fr">Script PowerShell sur partage SMB</td><td data-lang="en">PowerShell script on SMB share</td><td data-lang="fr">creds Domain Admin</td><td data-lang="en">Domain Admin creds</td></tr>
+      <tr><td>4</td><td data-lang="fr">Compte backdoor</td><td data-lang="en">Backdoor account</td><td data-lang="fr">persistance</td><td data-lang="en">persistence</td></tr>
+    </tbody>
+  </table>
+
+  <h2 data-lang="fr">Ce qui a résisté, et c'est important de le dire</h2>
+  <h2 data-lang="en">What held up, and it's important to say so</h2>
+  <p data-lang="fr">Toutes les attaques n'ont pas réussi, et un rapport honnête le mentionne :</p>
+  <p data-lang="en">Not every attack succeeded, and an honest report says so:</p>
+  <ul>
+    <li data-lang="fr"><strong>ZeroLogon (CVE-2020-1472)</strong> a échoué : le contrôleur était à jour.</li>
+    <li data-lang="en"><strong>ZeroLogon (CVE-2020-1472)</strong> failed: the controller was patched.</li>
+    <li data-lang="fr"><strong>AS-REP Roasting</strong> n'a rien donné : aucun compte n'avait la pré-authentification Kerberos désactivée.</li>
+    <li data-lang="en"><strong>AS-REP Roasting</strong> came up empty: no account had Kerberos pre-authentication disabled.</li>
+    <li data-lang="fr"><strong>Le relais NTLM (LDAP signing non imposé)</strong> était bien une vraie faille, mais le pare-feu pfSense a bloqué la tentative depuis l'extérieur. La faille reste toutefois exploitable depuis l'intérieur du réseau : le pare-feu n'est qu'un palliatif.</li>
+    <li data-lang="en"><strong>NTLM relay (LDAP signing not enforced)</strong> was a genuine flaw, but the pfSense firewall blocked the attempt from outside. It remains exploitable from inside the network, though, so the firewall is only a stopgap.</li>
+  </ul>
+
+  <h2 data-lang="fr">Côté Blue Team : comment on l'aurait vu</h2>
+  <h2 data-lang="en">On the Blue Team side: how we'd have seen it</h2>
+  <p data-lang="fr">Un IDS Snort déployé sur pfSense surveillait le trafic. Son point fort dans cet exercice : au lieu de ne guetter que l'attaque initiale, il visait ses <em>conséquences</em> (les reverse shells et leurs réponses de commandes) grâce aux règles « attack-response ». C'est souvent plus fiable, car la charge utile d'exploitation varie, mais un shell qui rappelle l'attaquant a une signature reconnaissable.</p>
+  <p data-lang="en">A Snort IDS on pfSense watched the traffic. Its strength in this exercise: instead of only watching for the initial attack, it targeted its <em>consequences</em> (reverse shells and their command responses) through "attack-response" rules. That is often more reliable, because the exploitation payload varies, but a shell calling back to the attacker has a recognizable signature.</p>
+
+  <div class="callout warn">
+    <span class="co-label" data-lang="fr">Limites de la détection</span><span class="co-label" data-lang="en">Detection limits</span>
+    <p data-lang="fr">La détection par signatures a ses angles morts : trafic chiffré, charges inédites, attaques lentes conçues pour passer sous les seuils. D'où l'intérêt de la compléter par de la détection d'anomalies et un journal centralisé, ce qui m'a conduit vers mon projet d'IDS par apprentissage automatique.</p>
+    <p data-lang="en">Signature-based detection has blind spots: encrypted traffic, novel payloads, slow attacks designed to slip under thresholds. Hence the value of pairing it with anomaly detection and centralized logging, which led me toward my machine-learning IDS project.</p>
+  </div>
+
+  <h2 data-lang="fr">Les correctifs prioritaires</h2>
+  <h2 data-lang="en">The priority fixes</h2>
+  <ul>
+    <li data-lang="fr">Désactiver le bind LDAP anonyme et imposer la signature + le channel binding LDAP.</li>
+    <li data-lang="en">Disable anonymous LDAP bind and enforce LDAP signing + channel binding.</li>
+    <li data-lang="fr">Bannir tout secret dans les champs de description et les scripts partagés.</li>
+    <li data-lang="en">Ban any secret in description fields and shared scripts.</li>
+    <li data-lang="fr">Activer le verrouillage de compte et une vraie politique de mot de passe.</li>
+    <li data-lang="en">Enable account lockout and a real password policy.</li>
+    <li data-lang="fr">Segmenter, mais ne jamais compter sur le seul pare-feu contre une menace interne.</li>
+    <li data-lang="en">Segment, but never rely on the firewall alone against an insider threat.</li>
+  </ul>
+  </div>
+</details>
+</div>
+
+<nav class="article-nav">
+  <div class="wrap an-inner">
+    <a class="back-link" href="../projects.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span data-lang="fr">Tous les projets</span><span data-lang="en">All projects</span></a>
+    <a class="link-arrow" href="metasploitable.html"><span data-lang="fr">Projet suivant : Metasploitable 2</span><span data-lang="en">Next project: Metasploitable 2</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</nav>
+
+</main>
+<script src="../js/main.js"></script>
+</body>
+</html>
